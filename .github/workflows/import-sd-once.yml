@@ -21,10 +21,12 @@ jobs:
             git init -q "$dir"
             git -C "$dir" remote add origin "https://github.com/$repo.git"
             git -C "$dir" -c protocol.version=2 fetch -q --no-recurse-submodules --filter=blob:none --depth=1 origin "$rev"
-            git -C "$dir" checkout FETCH_HEAD -- "$@"
+            git -C "$dir" sparse-checkout init --no-cone
+            printf '/%s\n' "$@" | git -C "$dir" sparse-checkout set --no-cone --stdin
+            git -C "$dir" -c submodule.recurse=false checkout -q --detach FETCH_HEAD
           }
-          fetch_paths rocket RocketGod-git/Flipper_Zero a58b8119aa59678204260ca1573007862ed71cae nfc
-          fetch_paths guido UberGuidoZ/Flipper 3415947d340d4fe518642079e132894940d0fcaf Infrared Sub-GHz LICENSE
+          fetch_paths rocket RocketGod-git/Flipper_Zero a58b8119aa59678204260ca1573007862ed71cae nfc/Amiibo nfc/FlipperAmiibo-main nfc/SmashAmiibo nfc/NFC_Files nfc/Empty_NTAG203.nfc nfc/Empty_NTAG213.nfc nfc/Empty_NTAG216.nfc nfc/Google.nfc nfc/Go2_Flipper.nfc nfc/GuidoZ.nfc nfc/How_to_compile_DFU.nfc nfc/Open_Android_flipper.nfc nfc/RickRoll.nfc nfc/Rickroll_no_ads.nfc nfc/Rickroll_noad.nfc
+          fetch_paths guido UberGuidoZ/Flipper 3415947d340d4fe518642079e132894940d0fcaf Infrared LICENSE Sub-GHz/Adjustable_Beds Sub-GHz/Air_Filtration Sub-GHz/Cable_Satellite_Boxes Sub-GHz/Ceiling_Fans Sub-GHz/Cooker_Hoods Sub-GHz/Door_Entry_Motion_Sensor_Chimes Sub-GHz/Doorbells Sub-GHz/Fans Sub-GHz/Fog_Machine Sub-GHz/LED Sub-GHz/Motion_Sensors Sub-GHz/Multimedia Sub-GHz/Projection_Screens Sub-GHz/Remote_Outlet_Switches Sub-GHz/Smart_Home_Remotes Sub-GHz/Sprinklers Sub-GHz/Thermostat Sub-GHz/Vacuum Sub-GHz/Weather_stations Sub-GHz/eFamily_Key_Finder
       - name: Import selected collections
         run: |
           set -eu
