@@ -12,22 +12,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: target
-      - uses: actions/checkout@v4
-        with:
-          repository: RocketGod-git/Flipper_Zero
-          ref: a58b8119aa59678204260ca1573007862ed71cae
-          path: rocket
-          sparse-checkout: nfc
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: UberGuidoZ/Flipper
-          ref: 3415947d340d4fe518642079e132894940d0fcaf
-          path: guido
-          sparse-checkout: |
-            Infrared
-            Sub-GHz
-          persist-credentials: false
+      - name: Fetch upstream folders without submodules
+        run: |
+          set -eu
+          fetch_paths() {
+            local dir=$1 repo=$2 rev=$3
+            shift 3
+            git init -q "$dir"
+            git -C "$dir" remote add origin "https://github.com/$repo.git"
+            git -C "$dir" -c protocol.version=2 fetch -q --no-recurse-submodules --filter=blob:none --depth=1 origin "$rev"
+            git -C "$dir" checkout FETCH_HEAD -- "$@"
+          }
+          fetch_paths rocket RocketGod-git/Flipper_Zero a58b8119aa59678204260ca1573007862ed71cae nfc
+          fetch_paths guido UberGuidoZ/Flipper 3415947d340d4fe518642079e132894940d0fcaf Infrared Sub-GHz LICENSE
       - name: Import selected collections
         run: |
           set -eu
@@ -39,6 +36,13 @@ jobs:
           for tag in Empty_NTAG203 Empty_NTAG213 Empty_NTAG216 Google Go2_Flipper GuidoZ How_to_compile_DFU Open_Android_flipper; do
             cp -n "rocket/nfc/$tag.nfc" target/nfc/
           done
+          cd rocket/nfc
+          find Amiibo FlipperAmiibo-main SmashAmiibo -type f -iname '*.nfc' -exec cp --parents -n -t ../../target/nfc '{}' +
+          for name in RickRoll Rickroll_no_ads Rickroll_noad; do cp -n "$name.nfc" ../../target/nfc/; done
+          for name in Akinator_EN_213 Akinator_DE_213 FlipperZeroCLI Google_Eastereggs_213 Google_Gravity OneSquareMinesweeper WayBackMachine; do
+            cp -n --parents "NFC_Files/$name.nfc" ../../target/nfc/
+          done
+          cd ../..
           cp guido/LICENSE target/infrared/LICENSE
           cp guido/LICENSE target/subghz/LICENSE
       - name: Get matching Momentum dev update
